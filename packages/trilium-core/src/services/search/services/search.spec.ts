@@ -830,6 +830,22 @@ describe("Search", () => {
         expect(searchResults.length).toEqual(4);
     });
 
+    it("orders a saved search by a label orderBy and direction", () => {
+        rootNote.child(note("Europe")
+            .child(note("Alpha").label("rank", "2"))
+            .child(note("Beta").label("rank", "1"))
+            .child(note("Gamma").label("rank", "3")));
+        const search = note("Ordered saved search", { type: "search" })
+            .label("searchString", "note.parents.title = Europe")
+            .label("orderBy", "#rank")
+            .label("orderDirection", "desc");
+        rootNote.child(search);
+
+        const titles = searchService.searchFromNote(search.note).searchResultNoteIds
+            .map((noteId) => becca.notes[noteId].title);
+        expect(titles).toEqual([ "Gamma", "Alpha", "Beta" ]);
+    });
+
     it("test order by multiple properties", () => {
         // Two notes deliberately share a title: with only one order key their relative order is
         // whatever the sort happens to produce, so a second key is what makes the result stable.

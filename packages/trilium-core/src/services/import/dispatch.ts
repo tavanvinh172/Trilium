@@ -8,6 +8,7 @@ import { type File, loadUploadedBytes } from "./common.js";
 import enexImportService from "./enex.js";
 import keepImportService from "./keep/importer.js";
 import notionImportService from "./notion/importer.js";
+import notionSnapshotImportService from "./notion/snapshot_importer.js";
 import obsidianImportService from "./obsidian/importer.js";
 import opmlImportService from "./opml.js";
 import samsungNotesImportService from "./samsung_notes/importer.js";
@@ -65,7 +66,16 @@ async function routeToImporter(taskContext: TaskContext<"importNotes">, file: Fi
         : file.blob ? { blob: file.blob }
         : file.buffer as Uint8Array;
 
-    if (format === "notion" && (file.path || typeof file.buffer !== "string")) {
+    if (format === "notion" && extension === ".json") {
+        // A structured Notion snapshot (produced from the Notion API/MCP) is JSON rather than a zip.
+        // Like the zip export it needs the explicit notion tag, since `.json` uploads otherwise import
+        // as single file notes.
+        await loadUploadedBytes(file);
+        const snapshotInput = typeof file.buffer === "string"
+            ? file.buffer
+            : new TextDecoder().decode(file.buffer);
+        return await notionSnapshotImportService.importSnapshot(taskContext, snapshotInput, parentNote);
+    } else if (format === "notion" && (file.path || typeof file.buffer !== "string")) {
         // An explicit format always wins over extension sniffing: a Notion export is just a `.zip`,
         // indistinguishable from a Trilium export without inspecting its contents. The Notion import
         // dialog tags the upload, so we route it to the Notion importer rather than the generic zip.

@@ -8,6 +8,7 @@ import importFile, { type ImportOptions } from "./dispatch.js";
 import enexImportService from "./enex.js";
 import keepImportService from "./keep/importer.js";
 import notionImportService from "./notion/importer.js";
+import notionSnapshotImportService from "./notion/snapshot_importer.js";
 import obsidianImportService from "./obsidian/importer.js";
 import opmlImportService from "./opml.js";
 import singleImportService from "./single.js";
@@ -19,6 +20,7 @@ import zipImportService from "./zip.js";
 // the filesystem/DB, and assert which one ran and with what source (path vs. raw bytes) and extra arguments.
 const stubbed = {
     importNotion: vi.spyOn(notionImportService, "importNotion").mockResolvedValue({} as BNote),
+    importNotionSnapshot: vi.spyOn(notionSnapshotImportService, "importSnapshot").mockResolvedValue({} as BNote),
     importKeep: vi.spyOn(keepImportService, "importKeep").mockResolvedValue({} as BNote),
     importAnytype: vi.spyOn(anytypeImportService, "importAnytype").mockResolvedValue({} as BNote),
     importObsidian: vi.spyOn(obsidianImportService, "importObsidian").mockResolvedValue({} as BNote),
@@ -69,6 +71,19 @@ describe("importFile (dispatch)", () => {
             const file = makeFile({ buffer, path: undefined });
             await importFile(taskContext, file, parentNote, makeOptions(), "notion");
             expect(stubbed.importNotion).toHaveBeenCalledWith(taskContext, buffer, parentNote);
+        });
+
+        it("routes a notion-tagged .json upload to the snapshot importer", async () => {
+            const snapshot = JSON.stringify({ format: "trilium-notion-snapshot", version: 1, databases: [], pages: [] });
+            const file = makeFile({
+                originalname: "notion-snapshot.json",
+                mimetype: "application/json",
+                buffer: new TextEncoder().encode(snapshot),
+                path: undefined
+            });
+            await importFile(taskContext, file, parentNote, makeOptions(), "notion");
+            expect(stubbed.importNotion).not.toHaveBeenCalled();
+            expect(stubbed.importNotionSnapshot).toHaveBeenCalledWith(taskContext, snapshot, parentNote);
         });
 
         it("routes a keep-tagged upload to the Keep importer", async () => {

@@ -571,7 +571,7 @@ export function applySearchContext(
         exp = new OrderByAndLimitExp(
             [
                 {
-                    valueExtractor: new ValueExtractor(searchContext, ["note", searchContext.orderBy]),
+                    valueExtractor: new ValueExtractor(searchContext, getOrderByPath(searchContext.orderBy)),
                     direction: searchContext.orderDirection
                 }
             ],
@@ -582,6 +582,16 @@ export function applySearchContext(
     }
 
     return exp;
+}
+
+function getOrderByPath(orderBy: string) {
+    if (orderBy.startsWith("#") || orderBy.startsWith("~")) {
+        return [orderBy];
+    }
+    if (orderBy.startsWith("note.")) {
+        return orderBy.split(".");
+    }
+    return ["note", orderBy];
 }
 
 function getAncestorExp({ ancestorNoteId, ancestorDepth, includeHiddenNotes }: SearchContext) {

@@ -5,7 +5,7 @@
  * reference links and file attachments — so those formats stay consistent across importers.
  */
 
-import { getAttachmentEmbedHref } from "@triliumnext/commons";
+import { filterAttributeName, getAttachmentEmbedHref } from "@triliumnext/commons";
 
 import type BNote from "../../becca/entities/bnote.js";
 import { escapeHtml } from "../utils/index.js";
@@ -33,10 +33,33 @@ export function toAttributeName(name: string): string {
  * corrupt the single-line, comma/`=`-delimited definition. A relation column carries no value type, so
  * `labelType` is omitted (e.g. `promoted,multi,alias=Related`).
  */
-export function buildPromotedDefinition({ alias, labelType, multiplicity }: { alias: string; labelType?: string; multiplicity: "single" | "multi" }): string {
+export function buildPromotedDefinition({
+    alias,
+    labelType,
+    multiplicity,
+    selectOptions,
+    inverseRelation
+}: {
+    alias: string;
+    labelType?: string;
+    multiplicity: "single" | "multi";
+    selectOptions?: string[];
+    inverseRelation?: string;
+}): string {
     const safeAlias = alias.replace(/[\x00-\x1f,=]/g, " ").trim();
     const type = labelType ? `${labelType},` : "";
-    return `promoted,${multiplicity},${type}alias=${safeAlias}`;
+    let definition = `promoted,${multiplicity},${type}alias=${safeAlias}`;
+    if (labelType === "select" && selectOptions?.length) {
+        const encoded = selectOptions.map((option) => option
+            .replace(/%/g, "%25")
+            .replace(/,/g, "%2C")
+            .replace(/;/g, "%3B"));
+        definition += `,options=${encoded.join(";")}`;
+    }
+    if (!labelType && inverseRelation?.trim()) {
+        definition += `,inverse=${filterAttributeName(inverseRelation)}`;
+    }
+    return definition;
 }
 
 /** A Trilium attachment reference-link (the chip CKEditor renders) pointing at a note's attachment. */
