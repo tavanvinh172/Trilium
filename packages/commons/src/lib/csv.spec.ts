@@ -23,4 +23,10 @@ describe("parseCsv", () => {
     it("returns no rows for empty input", () => {
         expect(parseCsv("")).toEqual([]);
     });
+    it("rejects malformed quoting in strict mode", () => {
+        expect(parseCsv('a,"b,b"\nc,"d""e"', { strict: true })).toEqual([["a", "b,b"], ["c", 'd"e']]);
+        expect(() => parseCsv('a,"b\nc,d', { strict: true })).toThrow("Unterminated");
+        expect(() => parseCsv('a,"b"c', { strict: true })).toThrow("Unexpected character");
+        expect(() => parseCsv('a,b"c', { strict: true })).toThrow("Unexpected quote");
+    });
 });

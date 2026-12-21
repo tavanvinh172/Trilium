@@ -18,10 +18,12 @@ import searchService from "../../../services/search/services/search.js";
 import SearchContext from "../../../services/search/search_context.js";
 import { getSql } from "../../../services/sql/index.js";
 import {
+    FINANCE_WRITE_ERROR,
     getLlmChildNotes,
     getLlmNote,
     getNoteContentForLlm,
     isAttributeVisibleToLlm,
+    isManagedFinanceNote,
     saveLlmRevision,
     scanWrittenContent,
     setNoteContentFromLlm
@@ -163,6 +165,9 @@ function requireCollection(collectionId: string, forWriting: boolean): BNote {
     const collection = getLlmNote(collectionId);
     if (!collection) {
         fail("Collection not found");
+    }
+    if (forWriting && isManagedFinanceNote(collection)) {
+        fail(FINANCE_WRITE_ERROR);
     }
     if (collection.type !== "book" || collection.getLabelValue("viewType") !== "table") {
         fail("Note is not a table collection");

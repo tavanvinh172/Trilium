@@ -67,3 +67,6 @@ apps/mobile/ios/App/CapApp-SPM/Package.swift
 !.claude/skills/
 .pnpm-store
 apps/edit-docs/output.zip
+
+# Restored Trilium data, release archives, and local Cloudflare Tunnel token.
+/deploy/

@@ -12,7 +12,7 @@ import TaskContext from "../../../services/task_context.js";
 import { z } from "zod";
 import { getStructuredNoteAdapter } from "./structured_note_adapter.js";
 
-import { applyTextEdits, getContentPreview, getLlmNote, getLlmParentNotes, getNoteContentForLlm, getNoteMeta, getSvgImageError, isExcludedFromLlm, LLM_NOTE_TYPES, PROTECTED_SYSTEM_NOTES, saveLlmRevision, scanWrittenContent, setNoteContentFromLlm, SVG_MIME, TOOL_LIMITS } from "./helpers.js";
+import { applyTextEdits, FINANCE_WRITE_ERROR, getContentPreview, getLlmNote, getLlmParentNotes, getNoteContentForLlm, getNoteMeta, getSvgImageError, isExcludedFromLlm, isManagedFinanceNote, LLM_NOTE_TYPES, PROTECTED_SYSTEM_NOTES, saveLlmRevision, scanWrittenContent, setNoteContentFromLlm, SVG_MIME, TOOL_LIMITS } from "./helpers.js";
 import { defineTools } from "./tool_registry.js";
 
 export const noteTools = defineTools({
@@ -119,6 +119,9 @@ export const noteTools = defineTools({
             if (!note) {
                 return { error: "Note not found" };
             }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (!note.isContentAvailable()) {
                 return { error: "Note is protected and cannot be modified" };
             }
@@ -179,6 +182,9 @@ export const noteTools = defineTools({
             const note = getLlmNote(noteId);
             if (!note) {
                 return { error: "Note not found" };
+            }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (!note.isContentAvailable()) {
                 return { error: "Note is protected and cannot be modified" };
@@ -246,6 +252,9 @@ export const noteTools = defineTools({
             const note = getLlmNote(noteId);
             if (!note) {
                 return { error: "Note not found" };
+            }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (!note.isContentAvailable()) {
                 return { error: "Note is protected and cannot be modified" };
@@ -338,6 +347,9 @@ export const noteTools = defineTools({
             if (!parentNote) {
                 return { error: "Parent note not found" };
             }
+            if (isManagedFinanceNote(parentNote)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (!parentNote.isContentAvailable()) {
                 return { error: "Cannot create note under a protected parent" };
             }
@@ -392,6 +404,9 @@ export const noteTools = defineTools({
             if (!note) {
                 return { error: "Note not found" };
             }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (note.isProtected) {
                 return { error: "Note is protected and cannot be renamed" };
             }
@@ -429,8 +444,14 @@ export const noteTools = defineTools({
             if (!note) {
                 return { error: "Note not found" };
             }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (note.isProtected) {
                 return { error: "Note is protected and cannot be deleted" };
+            }
+            if (note.getSubtree().notes.some(isManagedFinanceNote)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (note.getSubtree().notes.some(isExcludedFromLlm)) {
                 return { error: "Note contains notes excluded from the assistant and cannot be deleted" };

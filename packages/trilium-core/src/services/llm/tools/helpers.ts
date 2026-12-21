@@ -6,6 +6,8 @@ import {
     isReminderServiceLabel, NOTIFICATION_CHANNEL_LABEL, NOTIFICATION_CHANNEL_WIDGET_RELATION
 } from "@triliumnext/commons";
 
+import { FINANCE_COLLECTION_LABEL, FINANCE_RECORD_LABEL, FINANCE_ROOT_LABEL } from "@triliumnext/commons/src/lib/finance.js";
+
 import type BAttachment from "../../../becca/entities/battachment.js";
 import type BAttribute from "../../../becca/entities/battribute.js";
 import becca from "../../../becca/becca.js";
@@ -68,6 +70,14 @@ function isChannelPart(note: BNote) {
     }
     return roots.has(note.noteId) || note.getAncestors().some(({ noteId }) => roots.has(noteId));
 }
+
+/** Finance records carry validation and audit history in their dedicated tools. */
+export function isManagedFinanceNote(note: BNote) {
+    return note.getOwnedLabelValue(FINANCE_ROOT_LABEL) === "1"
+        || !!note.getOwnedLabelValue(FINANCE_COLLECTION_LABEL) || !!note.getOwnedLabelValue(FINANCE_RECORD_LABEL);
+}
+
+export const FINANCE_WRITE_ERROR = "Use the finance_* tools to change Personal Finance records";
 
 /** Returns the note, or `null` when it is missing or excluded, so the LLM cannot tell the two apart. */
 export function getLlmNote(noteId: string): BNote | null {

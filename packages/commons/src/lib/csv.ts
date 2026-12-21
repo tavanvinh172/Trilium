@@ -4,14 +4,15 @@
  * Tokenizes CSV text into a matrix of string fields: a quoted field may contain commas, newlines and
  * doubled `""` quotes; records may end in CRLF, LF or CR; a leading UTF-8 BOM is stripped. A single
  * trailing record terminator does not produce a spurious empty final row, but genuine blank lines in the
- * middle are preserved.
+ * middle are preserved. Strict imports reject unterminated quotes and quotes outside quoted fields.
  */
-export function parseCsv(csvText: string): string[][] {
+export function parseCsv(csvText: string, { strict = false } = {}): string[][] {
     const text = stripBom(csvText);
     const rows: string[][] = [];
     let row: string[] = [];
     let field = "";
     let inQuotes = false;
+    let afterQuote = false;
     let i = 0;
 
     while (i < text.length) {
@@ -21,12 +22,18 @@ export function parseCsv(csvText: string): string[][] {
             if (ch === "\"") {
                 // A doubled quote inside a quoted field is a literal quote; a lone one closes it.
                 if (text[i + 1] === "\"") { field += "\""; i += 2; continue; }
-                inQuotes = false; i++; continue;
+                inQuotes = false; afterQuote = strict; i++; continue;
             }
             field += ch; i++; continue;
         }
 
-        if (ch === "\"") { inQuotes = true; i++; continue; }
+        const separator = ch === "," || ch === "\n" || ch === "\r";
+        if (afterQuote && !separator) throw new Error(`Unexpected character after quoted CSV field (record ${rows.length + 1})`);
+        if (separator) afterQuote = false;
+        if (ch === "\"") {
+            if (strict && field.length !== 0) throw new Error(`Unexpected quote in CSV field (record ${rows.length + 1})`);
+            inQuotes = true; i++; continue;
+        }
         if (ch === ",") { row.push(field); field = ""; i++; continue; }
         if (ch === "\n") { row.push(field); field = ""; rows.push(row); row = []; i++; continue; }
         if (ch === "\r") {
@@ -38,6 +45,7 @@ export function parseCsv(csvText: string): string[][] {
         field += ch; i++;
     }
 
+    if (strict && inQuotes) throw new Error(`Unterminated quoted CSV field (record ${rows.length + 1})`);
     row.push(field);
     rows.push(row);
 

@@ -1,5 +1,6 @@
 import "./index.css";
 
+import { FINANCE_COLLECTION_LABEL } from "@triliumnext/commons/src/lib/finance.js";
 import { createPortal } from "preact";
 import { lazy, Suspense } from "preact/compat";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -45,7 +46,7 @@ export default function TableView({ note, noteIds, viewConfig, saveConfig, isRea
     const [ handleColWidth, setHandleColWidth ] = useState(0);
 
     const { noteContext } = useNoteContext();
-    const isReadOnly = useEffectiveReadOnly(note, noteContext) || !!forcedReadOnly;
+    const isReadOnly = useEffectiveReadOnly(note, noteContext) || !!forcedReadOnly || !!note.getOwnedLabelValue(FINANCE_COLLECTION_LABEL);
     const canAddRows = !isReadOnly && note.type !== "search";
     const [ isEditingProperties, setIsEditingProperties ] = useState(false);
 

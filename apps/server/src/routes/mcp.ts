@@ -13,13 +13,16 @@ import type express from "express";
 import rateLimit from "express-rate-limit";
 
 import etapiTokenService from "../services/etapi_tokens.js";
+import { registerFinanceMcp } from "./finance_mcp.js";
 
 export function register(app: express.Application) {
     const mcpRateLimiter = createMcpRateLimiter();
 
-    app.post("/mcp", mcpRateLimiter, mcpGuard, handleMcpRequest);
-    app.get("/mcp", mcpRateLimiter, mcpGuard, handleMcpRequest);
-    app.delete("/mcp", mcpRateLimiter, mcpGuard, handleMcpRequest);
+    app.post("/mcp", mcpRateLimiter, mcpGuard, (req, res) => handleMcpRequest(req, res));
+    app.get("/mcp", mcpRateLimiter, mcpGuard, (req, res) => handleMcpRequest(req, res));
+    app.delete("/mcp", mcpRateLimiter, mcpGuard, (req, res) => handleMcpRequest(req, res));
+
+    registerFinanceMcp(app, (req, res) => handleMcpRequest(req, res, true));
 
     getLog().info("MCP server registered at /mcp (ETAPI token required)");
 }
@@ -120,7 +123,7 @@ function mcpGuard(req: express.Request, res: express.Response, next: express.Nex
     next();
 }
 
-async function handleMcpRequest(req: express.Request, res: express.Response) {
+async function handleMcpRequest(req: express.Request, res: express.Response, financeOnly = false) {
     try {
         // Imported here rather than at module scope so the MCP SDK and the
         // tool stack land in lazy chunks: the route registers at startup, but
@@ -130,7 +133,7 @@ async function handleMcpRequest(req: express.Request, res: express.Response) {
             import("@modelcontextprotocol/sdk/server/streamableHttp.js"),
             import("../services/mcp/mcp_server.js")
         ]);
-        const server = await createMcpServer();
+        const server = financeOnly ? await createMcpServer({ financeOnly: true }) : await createMcpServer();
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined, // stateless
             // Off because the guard above has already required a bearer token, which the

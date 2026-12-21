@@ -7,7 +7,7 @@ import cloningService from "../../../services/cloning.js";
 import { z } from "zod";
 
 import branchService from "../../branches.js";
-import { getLlmChildNotes, getLlmNote, isExcludedFromLlm, PROTECTED_SYSTEM_NOTES } from "./helpers.js";
+import { FINANCE_WRITE_ERROR, getLlmChildNotes, getLlmNote, isExcludedFromLlm, isManagedFinanceNote, PROTECTED_SYSTEM_NOTES } from "./helpers.js";
 import { defineTools } from "./tool_registry.js";
 
 //#region Subtree tool implementation
@@ -105,6 +105,9 @@ export const hierarchyTools = defineTools({
             if (!note) {
                 return { error: "Note not found" };
             }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (PROTECTED_SYSTEM_NOTES.has(noteId)) {
                 return { error: "Cannot move system notes" };
             }
@@ -115,6 +118,9 @@ export const hierarchyTools = defineTools({
             const targetParent = getLlmNote(newParentNoteId);
             if (!targetParent) {
                 return { error: "Target parent note not found" };
+            }
+            if (isManagedFinanceNote(targetParent)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (!targetParent.isContentAvailable()) {
                 return { error: "Cannot move note to a protected parent" };
@@ -164,6 +170,9 @@ export const hierarchyTools = defineTools({
             if (!note) {
                 return { error: "Note not found" };
             }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (note.isProtected) {
                 return { error: "Note is protected and cannot be cloned" };
             }
@@ -171,6 +180,9 @@ export const hierarchyTools = defineTools({
             const parent = getLlmNote(parentNoteId);
             if (!parent) {
                 return { error: "Parent note not found" };
+            }
+            if (isManagedFinanceNote(parent)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (!parent.isContentAvailable()) {
                 return { error: "Cannot clone note to a protected parent" };

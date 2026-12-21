@@ -11,7 +11,7 @@ import becca from "../../../becca/becca.js";
 import type BAttribute from "../../../becca/entities/battribute.js";
 import type BNote from "../../../becca/entities/bnote.js";
 import attributeService from "../../../services/attributes.js";
-import { flag, getLlmNote, isAttributeVisibleToLlm } from "./helpers.js";
+import { FINANCE_WRITE_ERROR, flag, getLlmNote, isAttributeVisibleToLlm, isManagedFinanceNote } from "./helpers.js";
 import { defineTools } from "./tool_registry.js";
 
 export const attributeTools = defineTools({
@@ -76,6 +76,9 @@ export const attributeTools = defineTools({
             const note = getLlmNote(noteId);
             if (!note) {
                 return { error: "Note not found" };
+            }
+            if (isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
             }
             if (note.isProtected) {
                 return { error: "Note is protected and cannot be modified" };
@@ -215,6 +218,9 @@ export const attributeTools = defineTools({
             }
 
             const note = getLlmNote(noteId);
+            if (note && isManagedFinanceNote(note)) {
+                return { error: FINANCE_WRITE_ERROR };
+            }
             if (note?.isProtected) {
                 return { error: "Note is protected and cannot be modified" };
             }

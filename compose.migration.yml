@@ -1,0 +1,51 @@
+name: trilium-migration
+
+services:
+  trilium:
+    image: triliumnext-local:personal-finance
+    platform: linux/arm64
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      TRILIUM_DATA_DIR: /home/node/trilium-data
+      TRILIUM_GENERAL_NOAUTHENTICATION: "false"
+      TRILIUM_NETWORK_HOST: 0.0.0.0
+      TRILIUM_NETWORK_PORT: "8080"
+      TRILIUM_NETWORK_HTTPS: "false"
+      TRILIUM_NETWORK_TRUSTEDREVERSEPROXY: ${TRILIUM_TUNNEL_IP:-172.30.85.2}
+    volumes:
+      - type: bind
+        source: ./deploy/trilium-data
+        target: /home/node/trilium-data
+        bind:
+          create_host_path: false
+    healthcheck:
+      interval: 15s
+      start_period: 30s
+      start_interval: 2s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: [cloudflare]
+    restart: unless-stopped
+    depends_on:
+      trilium:
+        condition: service_healthy
+    command: [tunnel, --no-autoupdate, run, --token-file, /run/secrets/cloudflared-token]
+    secrets:
+      - cloudflared-token
+    networks:
+      default:
+        ipv4_address: ${TRILIUM_TUNNEL_IP:-172.30.85.2}
+
+secrets:
+  cloudflared-token:
+    file: ./deploy/cloudflared-token.txt
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TRILIUM_DOCKER_SUBNET:-172.30.85.0/28}

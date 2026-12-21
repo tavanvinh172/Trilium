@@ -48,6 +48,7 @@ import ocrRoute from "./api/ocr";
 import linkEmbedRoute from "./api/link_embed";
 import spreadsheetRoute from "./api/spreadsheet";
 import llmRoute from "./api/llm";
+import * as financeRoute from "./api/finance";
 
 export { type CustomRequestResponse, handleCustomRequest } from "./custom";
 
@@ -127,6 +128,8 @@ export function buildSharedApiRoutes({
 }: SharedApiRoutesContext) {
     apiRoute(GET, '/api/tree', treeApiRoute.getTree);
     apiRoute(PST, '/api/tree/load', treeApiRoute.load);
+
+    apiRoute(PST, "/api/finance/:noteId/summary", financeRoute.summary);
 
     apiRoute(GET, "/api/options", optionsApiRoute.getOptions);
     // FIXME: possibly change to sending value in the body to avoid host of HTTP server issues with slashes

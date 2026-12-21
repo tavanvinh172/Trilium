@@ -1,10 +1,12 @@
 import "./index.css";
 import "gridstack/dist/gridstack.min.css";
 
+import { FINANCE_ROOT_LABEL } from "@triliumnext/commons/src/lib/finance.js";
 import type { HighlightedTokenInfo } from "@triliumnext/commons";
 import { clsx } from "clsx";
 import { GridStack } from "gridstack";
 import { RefObject, TargetedMouseEvent } from "preact";
+import { lazy, Suspense } from "preact/compat";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 
 import FNote from "../../../entities/fnote";
@@ -32,13 +34,22 @@ export interface DashboardViewConfig {
     widgets?: WidgetLayouts;
 }
 
+const FinanceDashboard = lazy(() => import("./finance/index.js"));
+
 const INITIALIZED_CLASS = "dashboard-widget-initialized";
 const CELL_HEIGHT = 80;
 const GRID_MARGIN = 8;
 /** Below this container width (in pixels) the dashboard collapses to a single column. */
 const SINGLE_COLUMN_BREAKPOINT = 768;
 
-export default function DashboardView({ note, noteIds, viewConfig, saveConfig, highlightedTokens, showTextRepresentation }: ViewModeProps<DashboardViewConfig>) {
+export default function DashboardView(props: ViewModeProps<DashboardViewConfig>) {
+    if (props.note.getOwnedLabelValue(FINANCE_ROOT_LABEL) === "1") {
+        return <Suspense fallback={null}><FinanceDashboard key={props.note.noteId} {...props} /></Suspense>;
+    }
+    return <WidgetDashboard {...props} />;
+}
+
+function WidgetDashboard({ note, noteIds, viewConfig, saveConfig, highlightedTokens, showTextRepresentation }: ViewModeProps<DashboardViewConfig>) {
     const [ includeArchived ] = useNoteLabelBoolean(note, "includeArchived");
     const { noteContext } = useNoteContext();
     const isReadOnly = useEffectiveReadOnly(note, noteContext);

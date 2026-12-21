@@ -6,6 +6,7 @@
 export { attachmentTools } from "./attachment_tools.js";
 export { attributeTools } from "./attribute_tools.js";
 export { collectionTools } from "./collection_tools.js";
+export { financeTools } from "./finance_tools.js";
 export { hierarchyTools } from "./hierarchy_tools.js";
 export { iconTools } from "./icon_tools.js";
 export { noteDataTools } from "./note_data_tools.js";
@@ -18,6 +19,7 @@ export { ToolRegistry } from "./tool_registry.js";
 import { attachmentTools } from "./attachment_tools.js";
 import { attributeTools } from "./attribute_tools.js";
 import { collectionTools } from "./collection_tools.js";
+import { financeTools } from "./finance_tools.js";
 import { helpTools } from "./help_tools.js";
 import { hierarchyTools } from "./hierarchy_tools.js";
 import { iconTools } from "./icon_tools.js";
@@ -43,6 +45,7 @@ export const allToolRegistries: ToolRegistry[] = [
     helpTools,
     attributeTools,
     collectionTools,
+    financeTools,
     attachmentTools,
     hierarchyTools,
     iconTools,

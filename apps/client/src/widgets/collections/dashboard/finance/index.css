@@ -1,0 +1,130 @@
+.finance-dashboard {
+    --finance-income: #37877a;
+    --finance-expense: #c47154;
+    --finance-refund: #7179cd;
+    padding: 1.25rem;
+    overflow: auto;
+    width: 100%;
+}
+
+.finance-toolbar, .finance-navigation, .finance-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: end;
+}
+
+.finance-toolbar label {
+    display: grid;
+    gap: .3rem;
+}
+
+.finance-range {
+    margin: .75rem 0;
+}
+
+.finance-metrics, .finance-panels {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.finance-panels {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+
+.finance-panel {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--main-border-color);
+    border-radius: .6rem;
+    background: var(--main-background-color);
+}
+
+.finance-panel h2 {
+    font-size: 1.05rem;
+    margin: 0 0 .75rem;
+}
+
+.finance-panel dd {
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    margin: .35rem 0 0;
+}
+
+.finance-legend, .finance-flow-chart, .finance-amounts {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.finance-incomeMinor { --finance-bar: var(--finance-income); }
+.finance-expenseMinor { --finance-bar: var(--finance-expense); }
+.finance-refundsMinor { --finance-bar: var(--finance-refund); }
+
+.finance-legend li::before {
+    content: "";
+    display: inline-block;
+    inline-size: .6rem;
+    block-size: .6rem;
+    margin-inline-end: .3rem;
+    background: var(--finance-bar);
+}
+
+.finance-flow-chart {
+    display: flex;
+    gap: .25rem;
+    overflow-x: auto;
+    padding: .35rem;
+}
+
+.finance-flow-chart li {
+    flex: 1 0 2.65rem;
+    text-align: center;
+    font-size: .75rem;
+}
+
+.finance-flow-bars {
+    height: 7.5rem;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: .15rem;
+    border-bottom: 1px solid var(--main-border-color);
+}
+
+.finance-flow-bars span {
+    width: min(28%, .65rem);
+    background: var(--finance-bar);
+    border-radius: .2rem .2rem 0 0;
+}
+
+.finance-amounts {
+    display: grid;
+    gap: .7rem;
+}
+
+.finance-amounts li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .25rem .6rem;
+}
+
+.finance-track, .finance-amounts progress {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: .4rem;
+    background: var(--main-border-color);
+    border-radius: .5rem;
+    overflow: hidden;
+}
+
+.finance-track div {
+    height: 100%;
+    background: var(--finance-bar);
+}
+
+.finance-navigation {
+    margin-top: 1rem;
+}
